@@ -1,0 +1,22 @@
+name: MarsShield release gate
+description: Upload a Trivy JSON report and stop deployment unless the server explicitly allows this commit.
+inputs:
+  url:
+    description: HTTPS origin of the private MarsShield API
+    required: true
+  token:
+    description: MarsShield ingestion secret
+    required: true
+  report:
+    description: Path to the generated Trivy JSON
+    default: trivy.json
+    required: false
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        MS_URL: ${{ inputs.url }}
+        MS_TOKEN: ${{ inputs.token }}
+        MS_REPORT: ${{ inputs.report }}
+      run: node "$GITHUB_ACTION_PATH/gate.mjs"
